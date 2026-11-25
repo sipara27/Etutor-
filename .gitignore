@@ -38,3 +38,6 @@ Desktop.ini
 # Editor files
 .vscode/
 .idea/
+
+# Deployment archives
+*.zip

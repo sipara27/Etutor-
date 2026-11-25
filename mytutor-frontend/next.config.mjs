@@ -9,6 +9,14 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "app.mudaymarketing.com",
+      },
+      {
+        protocol: "https",
+        hostname: "mytutor.mudaymarketing.com",
+      },
+      {
+        protocol: "https",
         hostname: "tutorhub.api.nisirtech.com",
       },
     ],
