@@ -1,7 +1,7 @@
-# MyTutor monorepo CI/CD setup
+# MyTutor monorepo CI/CD & cPanel setup
 
-The frontend and backend are tracked directly in the `hagiye/Mytutor_p`
-repository. The production pipelines live at the repository root:
+The frontend and backend are tracked directly in the `https://github.com/sipara27/Etutor-`
+(`main` branch) repository. The production pipelines live at the repository root:
 
 - `.github/workflows/backend-ci-cd.yml`
 - `.github/workflows/frontend-ci-cd.yml`
@@ -37,7 +37,7 @@ verification.
 
 ## 3. Configure the backend production environment
 
-In `hagiye/Mytutor_p`, create an Actions environment named
+In `sipara27/Etutor-`, create an Actions environment named
 `production-backend`, restrict deployment branches to `main`, and add these
 environment secrets:
 
@@ -61,7 +61,7 @@ static files, performs Django deployment checks, and touches `tmp/restart.txt`.
 
 ## 4. Configure the frontend production environment
 
-In `hagiye/Mytutor_p`, create an Actions environment named
+In `sipara27/Etutor-`, create an Actions environment named
 `production-frontend`, restrict deployment branches to `main`, and add these
 environment secrets:
 

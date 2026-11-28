@@ -1,3 +1,11 @@
-source /home/nisirtec/virtualenv/tutorhub.api.nisirtech.com/3.9/bin/activate
-python manage.py makemigrations authentication about_us  feedback file message_util notification text_chat assignment category chapters content course course_progress tutor bank
-python manage.py migrate
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Optional: pass virtualenv path as first argument or export PYTHON_VENV
+PYTHON_VENV="${1:-${PYTHON_VENV:-}}"
+if [ -n "$PYTHON_VENV" ] && [ -f "$PYTHON_VENV/bin/activate" ]; then
+  # shellcheck disable=SC1091
+  source "$PYTHON_VENV/bin/activate"
+fi
+
+python manage.py migrate --noinput
