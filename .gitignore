@@ -23,12 +23,13 @@ mytutor-backend/staticfiles/
 mytutor-backend/media/
 mytutor-backend/database_dumps/*.json
 
-# Local secrets and process output
+# Local secrets, Passenger restart markers, and process output
 **/.env
 **/.env.*
 !**/.env.example
 **/.password
 **/*.log
+**/tmp/
 
 # Operating system files
 .DS_Store
