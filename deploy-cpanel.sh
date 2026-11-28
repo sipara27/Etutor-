@@ -108,8 +108,10 @@ deploy_backend() {
   mkdir -p "$BACKEND_ROOT/static" "$BACKEND_ROOT/media" "$BACKEND_ROOT/staticfiles" "$BACKEND_ROOT/tmp"
 
   echo "==> Activating Python virtualenv ($PYTHON_VENV) ..."
+  set +u
   # shellcheck disable=SC1091
   source "$PYTHON_VENV/bin/activate"
+  set -u
   cd "$BACKEND_ROOT"
 
   echo "==> Installing Python dependencies ..."
@@ -143,8 +145,10 @@ deploy_frontend() {
     exit 1
   fi
 
+  set +u
   # shellcheck disable=SC1091
   source "$NODE_VENV/bin/activate"
+  set -u
 
   cd "$REPO_DIR/mytutor-frontend"
 
