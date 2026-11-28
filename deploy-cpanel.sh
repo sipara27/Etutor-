@@ -57,6 +57,16 @@ pull_repo() {
   git pull --ff-only origin "$GIT_BRANCH"
 }
 
+restart_passenger_app() {
+  local interp="$1"
+  local app_root="$2"
+  touch "$app_root/tmp/restart.txt"
+  if command -v cloudlinux-selector >/dev/null 2>&1; then
+    local rel_root="${app_root#"$HOME"/}"
+    cloudlinux-selector restart --json --interpreter "$interp" --app-root "$rel_root" >/dev/null 2>&1 || true
+  fi
+}
+
 deploy_backend() {
   if [ -z "$BACKEND_ROOT" ] || [ -z "$PYTHON_VENV" ]; then
     echo "ERROR: BACKEND_ROOT and PYTHON_VENV must be set." >&2
@@ -129,7 +139,7 @@ deploy_backend() {
   python manage.py collectstatic --noinput
 
   echo "==> Restarting backend Passenger process ..."
-  touch "$BACKEND_ROOT/tmp/restart.txt"
+  restart_passenger_app python "$BACKEND_ROOT"
   echo "Backend deployment complete!"
 }
 
@@ -233,7 +243,7 @@ PKG
   fi
 
   echo "==> Restarting frontend Passenger process ..."
-  touch "$FRONTEND_ROOT/tmp/restart.txt"
+  restart_passenger_app nodejs "$FRONTEND_ROOT"
   echo "Frontend deployment complete!"
 }
 
