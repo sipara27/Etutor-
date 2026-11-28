@@ -200,6 +200,9 @@ deploy_frontend() {
       tar -xf -
     )
 
+    # Remove duplicate /(home)/page route entry if /page is also present in Next manifests
+    node -e "const fs=require('fs'); for (const f of ['$FRONTEND_ROOT/.next/app-path-routes-manifest.json','$FRONTEND_ROOT/.next/server/app-paths-manifest.json']) { if (fs.existsSync(f)) { const j=JSON.parse(fs.readFileSync(f,'utf8')); if (j['/page'] && j['/(home)/page']) { delete j['/(home)/page']; fs.writeFileSync(f, JSON.stringify(j)); } } }"
+
     # Write slim runtime package.json so cPanel "Run NPM Install" only installs runtime deps
     cat > "$FRONTEND_ROOT/package.json" << 'PKG'
 {
