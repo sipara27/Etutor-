@@ -71,31 +71,39 @@ deploy_backend() {
 
   mkdir -p "$BACKEND_ROOT"
 
-  echo "==> Syncing mytutor-backend -> $BACKEND_ROOT ..."
-  (
-    cd "$REPO_DIR/mytutor-backend"
-    tar -cf - \
-      --exclude='.git' \
-      --exclude='.github' \
-      --exclude='.submodule-git-backup' \
-      --exclude='.venv' \
-      --exclude='venv' \
-      --exclude='node_modules' \
-      --exclude='__pycache__' \
-      --exclude='*.pyc' \
-      --exclude='media' \
-      --exclude='staticfiles' \
-      --exclude='database_dumps/*.json' \
-      --exclude='etutor_api/.env' \
-      --exclude='.env' \
-      --exclude='SECRET_KEY' \
-      --exclude='tmp' \
-      --exclude='.htaccess' \
-      .
-  ) | (
-    cd "$BACKEND_ROOT"
-    tar -xf -
-  )
+  local src_backend_real dest_backend_real
+  src_backend_real="$(cd "$REPO_DIR/mytutor-backend" && pwd -P)"
+  dest_backend_real="$(cd "$BACKEND_ROOT" && pwd -P)"
+
+  if [ "$src_backend_real" != "$dest_backend_real" ]; then
+    echo "==> Syncing mytutor-backend -> $BACKEND_ROOT ..."
+    (
+      cd "$REPO_DIR/mytutor-backend"
+      tar -cf - \
+        --exclude='.git' \
+        --exclude='.github' \
+        --exclude='.submodule-git-backup' \
+        --exclude='.venv' \
+        --exclude='venv' \
+        --exclude='node_modules' \
+        --exclude='__pycache__' \
+        --exclude='*.pyc' \
+        --exclude='media' \
+        --exclude='staticfiles' \
+        --exclude='database_dumps/*.json' \
+        --exclude='etutor_api/.env' \
+        --exclude='.env' \
+        --exclude='SECRET_KEY' \
+        --exclude='tmp' \
+        --exclude='.htaccess' \
+        .
+    ) | (
+      cd "$BACKEND_ROOT"
+      tar -xf -
+    )
+  else
+    echo "==> BACKEND_ROOT matches repo directory; skipping file sync."
+  fi
 
   mkdir -p "$BACKEND_ROOT/static" "$BACKEND_ROOT/media" "$BACKEND_ROOT/staticfiles" "$BACKEND_ROOT/tmp"
 
@@ -158,33 +166,38 @@ deploy_frontend() {
 
   mkdir -p "$FRONTEND_ROOT" "$FRONTEND_ROOT/tmp"
 
-  echo "==> Syncing runtime frontend files -> $FRONTEND_ROOT ..."
-  rm -rf "$FRONTEND_ROOT/.next"
-  cp -f "$REPO_DIR/mytutor-frontend/app.js" "$FRONTEND_ROOT/app.js"
-  cp -f "$REPO_DIR/mytutor-frontend/next.config.mjs" "$FRONTEND_ROOT/next.config.mjs"
-  if [ -f "$REPO_DIR/mytutor-frontend/.env.production" ]; then
-    cp -f "$REPO_DIR/mytutor-frontend/.env.production" "$FRONTEND_ROOT/.env.production"
-  fi
+  local src_frontend_real dest_frontend_real
+  src_frontend_real="$(cd "$REPO_DIR/mytutor-frontend" && pwd -P)"
+  dest_frontend_real="$(cd "$FRONTEND_ROOT" && pwd -P)"
 
-  if [ -d "$REPO_DIR/mytutor-frontend/public" ]; then
-    rm -rf "$FRONTEND_ROOT/public"
-    cp -a "$REPO_DIR/mytutor-frontend/public" "$FRONTEND_ROOT/public"
-  fi
+  if [ "$src_frontend_real" != "$dest_frontend_real" ]; then
+    echo "==> Syncing runtime frontend files -> $FRONTEND_ROOT ..."
+    rm -rf "$FRONTEND_ROOT/.next"
+    cp -f "$REPO_DIR/mytutor-frontend/app.js" "$FRONTEND_ROOT/app.js"
+    cp -f "$REPO_DIR/mytutor-frontend/next.config.mjs" "$FRONTEND_ROOT/next.config.mjs"
+    if [ -f "$REPO_DIR/mytutor-frontend/.env.production" ]; then
+      cp -f "$REPO_DIR/mytutor-frontend/.env.production" "$FRONTEND_ROOT/.env.production"
+    fi
 
-  (
-    cd "$REPO_DIR/mytutor-frontend"
-    tar -cf - \
-      --exclude='.next/cache' \
-      --exclude='.next/types' \
-      --exclude='.next/standalone' \
-      .next
-  ) | (
-    cd "$FRONTEND_ROOT"
-    tar -xf -
-  )
+    if [ -d "$REPO_DIR/mytutor-frontend/public" ]; then
+      rm -rf "$FRONTEND_ROOT/public"
+      cp -a "$REPO_DIR/mytutor-frontend/public" "$FRONTEND_ROOT/public"
+    fi
 
-  # Write slim runtime package.json so cPanel "Run NPM Install" only installs runtime deps
-  cat > "$FRONTEND_ROOT/package.json" << 'PKG'
+    (
+      cd "$REPO_DIR/mytutor-frontend"
+      tar -cf - \
+        --exclude='.next/cache' \
+        --exclude='.next/types' \
+        --exclude='.next/standalone' \
+        .next
+    ) | (
+      cd "$FRONTEND_ROOT"
+      tar -xf -
+    )
+
+    # Write slim runtime package.json so cPanel "Run NPM Install" only installs runtime deps
+    cat > "$FRONTEND_ROOT/package.json" << 'PKG'
 {
   "name": "etutor-web",
   "version": "0.1.0",
@@ -201,12 +214,15 @@ deploy_frontend() {
 }
 PKG
 
-  if [ -L "$FRONTEND_ROOT/node_modules" ]; then
-    echo "==> Updating slim runtime packages in Node.js virtual environment ..."
-    (cd "$FRONTEND_ROOT" && npm install --omit=dev --no-audit --no-fund)
+    if [ -L "$FRONTEND_ROOT/node_modules" ]; then
+      echo "==> Updating slim runtime packages in Node.js virtual environment ..."
+      (cd "$FRONTEND_ROOT" && npm install --omit=dev --no-audit --no-fund)
+    else
+      echo "NOTE: $FRONTEND_ROOT/node_modules symlink not found yet."
+      echo "      In cPanel -> Setup Node.js App, click 'Run NPM Install' once, then 'Restart'."
+    fi
   else
-    echo "NOTE: $FRONTEND_ROOT/node_modules symlink not found yet."
-    echo "      In cPanel -> Setup Node.js App, click 'Run NPM Install' once, then 'Restart'."
+    echo "==> FRONTEND_ROOT matches repo directory; skipping runtime sync."
   fi
 
   echo "==> Restarting frontend Passenger process ..."
